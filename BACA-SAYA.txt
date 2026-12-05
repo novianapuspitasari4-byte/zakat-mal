@@ -1,0 +1,14 @@
+KALKULATOR ZAKAT MAL - versi aplikasi (PWA) untuk Android dan laptop
+
+PASANG DI ANDROID
+1. Unggah isi folder ini ke GitHub Pages (repositori baru bernama zakat-mal,
+   seperti yang dilakukan pada pecahan-visual). Seret file-nya, bukan zip.
+2. Buka alamat https://NAMAPENGGUNA.github.io/zakat-mal/ di Chrome HP.
+3. Menu titik tiga > Instal aplikasi.
+
+PASANG DI LAPTOP (XAMPP)
+Salin folder ke C:\xampp\htdocs\, jalankan Apache, buka
+http://localhost/zakat-mal-app/ di Chrome/Edge, lalu klik ikon Instal.
+
+CATATAN
+- Jika index.html diedit, ubah 'zakat-v1' di sw.js menjadi 'zakat-v2'.

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B3D2E">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Kalkulator Zakat Mal</title>
+<style>
+:root{--hd:#0B3D2E;--g:#146C43;--gh:#0F5132;--gm:#E8F3EC;--gold:#E0B341;--bg:#F3F6F4;--ink:#1F2D27;--mute:#6B7B73;--line:#D5DFD9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.5;padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{background:linear-gradient(135deg,var(--hd),#0F5132);color:#fff;border-bottom:4px solid var(--gold);padding:calc(24px + env(safe-area-inset-top,0px)) 20px 24px}
+.in{max-width:1020px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px}
+h1{margin:0;font-size:clamp(1.6rem,6vw,2.3rem);line-height:1.15}
+.sub{margin:6px 0 0;color:#A8D5BA}
+.moon{flex:none;width:58px;height:58px;border-radius:50%;box-shadow:inset -15px -8px 0 0 var(--gold);transform:rotate(-20deg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips span{background:rgba(255,255,255,.12);border:1px solid rgba(224,179,65,.5);color:var(--gold);padding:3px 12px;border-radius:99px;font-size:.82rem;font-weight:700}
+main{max-width:1020px;margin:0 auto;padding:18px 16px;display:grid;gap:16px;grid-template-columns:3fr 2fr;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 8px 22px rgba(11,61,46,.07)}
+.card h2{margin:0;color:var(--g);font-size:1.15rem}
+.card h2::after{content:"";display:block;width:44px;height:3px;background:var(--gold);margin:6px 0 4px}
+.sec{color:var(--mute);font-size:.72rem;font-weight:800;letter-spacing:.06em;margin:16px 0 2px}
+.lb{display:block;margin:10px 0 4px;font-size:.93rem}
+.box{display:flex;align-items:stretch;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.box:focus-within{border-color:var(--g);box-shadow:0 0 0 3px rgba(20,108,67,.15)}
+.pre,.suf{background:var(--gm);color:var(--g);font-weight:800;padding:0 12px;display:grid;place-items:center;font-size:.9rem}
+.box input{flex:1;min-width:0;border:0;outline:0;padding:11px 12px;font:inherit;font-size:1.05rem;text-align:right;color:var(--ink)}
+.hint{color:var(--mute);font-size:.8rem;margin:4px 0 0}
+.haul{display:flex;gap:10px;align-items:center;margin-top:18px;font-size:.95rem}
+.haul input{width:20px;height:20px;accent-color:var(--g)}
+.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row span{color:var(--mute)}.row b{text-align:right}
+.pg{display:flex;justify-content:space-between;font-size:.85rem;color:var(--mute);margin-top:14px}
+.pg b{color:var(--g)}
+.bar{height:10px;border-radius:9px;background:var(--gm);overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--g),var(--gold));transition:width .4s}
+.st{margin-top:14px;padding:10px 14px;border-radius:10px;font-size:.9rem;font-weight:700}
+.st.warn{background:#FFF3CD;color:#7A5B00}.st.ok{background:#D1E7DD;color:var(--gh)}.st.err{background:#F8D7DA;color:#842029}
+.zk{background:var(--g);border-radius:14px;text-align:center;padding:16px;margin-top:16px;color:#BFE3CC}
+.zk small{font-weight:800;letter-spacing:.05em;font-size:.75rem}
+.zk div{color:var(--gold);font-size:clamp(1.6rem,7vw,2.1rem);font-weight:800;margin:2px 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.btn{border:1.5px solid var(--g);background:#fff;color:var(--g);border-radius:10px;padding:10px 16px;font-weight:800}
+.btn.p{background:var(--g);color:#fff}
+.btn:hover{background:var(--gm)}.btn.p:hover{background:var(--gh)}
+.note{max-width:1020px;margin:0 auto;padding:0 20px 10px;color:var(--mute);font-size:.82rem;text-align:center}
+.dock{display:none}
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--hd);color:#fff;padding:9px 20px;border-radius:99px;font-weight:700;z-index:9}
+@media(max-width:860px){
+ main{grid-template-columns:1fr}
+ .dock{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;justify-content:space-between;align-items:center;background:var(--hd);color:#BFE3CC;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));border-top:3px solid var(--gold);font-size:.85rem}
+ .dock b{color:var(--gold);font-size:1.3rem}
+}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div class="top"><div><h1>Kalkulator Zakat Mal</h1><p class="sub">Hitung zakat harta dengan mudah dan akurat</p></div><div class="moon" aria-hidden="true"></div></div>
+  <div class="chips"><span>Nisab 85 gram emas</span><span>Tarif 2,5%</span><span>Haul 1 tahun</span></div>
+</div></header>
+
+<main>
+  <section class="card" aria-label="Data harta">
+    <h2>Data Harta</h2>
+    <div id="f"></div>
+    <label class="haul"><input type="checkbox" id="haul" checked> Harta sudah dimiliki penuh selama 1 tahun (haul)</label>
+  </section>
+  <section class="card" aria-label="Hasil perhitungan">
+    <h2>Hasil Perhitungan</h2>
+    <div class="row"><span>Total harta</span><b id="r_total">Rp 0</b></div>
+    <div class="row"><span>Hutang</span><b id="r_hutang">Rp 0</b></div>
+    <div class="row"><span>Harta bersih</span><b id="r_bersih">Rp 0</b></div>
+    <div class="row"><span>Nisab</span><b id="r_nisab">-</b></div>
+    <div class="pg"><span>Pencapaian nisab</span><b id="pct">0%</b></div>
+    <div class="bar"><i id="pbar"></i></div>
+    <div class="st warn" id="st" aria-live="polite"></div>
+    <div class="zk"><small>ZAKAT YANG HARUS DIBAYAR</small><div id="zakat">Rp 0</div><span style="font-size:.85rem">2,5% dari harta bersih</span></div>
+    <div class="acts">
+      <button class="btn p" id="bSimpan">Simpan hasil</button><button class="btn" id="bSalin">Salin</button>
+      <button class="btn" id="bShare" hidden>Bagikan</button><button class="btn" id="bReset">Reset</button>
+    </div>
+  </section>
+</main>
+<p class="note">Hasil berupa perkiraan. Untuk kasus khusus, konsultasikan dengan amil atau ulama setempat.</p>
+<div class="dock"><span>Zakat yang harus dibayar</span><b id="dz">Rp 0</b></div>
+
+<script>
+const NISAB = 85, TARIF = 0.025;
+const HARTA = [['tunai','Uang tunai','Rp'],['tabungan','Tabungan / deposito','Rp'],['emas','Emas & perak (setara emas)','gram'],
+ ['investasi','Saham / reksadana / investasi','Rp'],['piutang','Piutang lancar (pasti dibayar)','Rp'],
+ ['dagang','Aset perdagangan / stok barang','Rp'],['lainnya','Harta produktif lain / hasil usaha','Rp']];
+const $ = s => document.querySelector(s);
+const rupiah = n => 'Rp ' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+let hasil = null;
+
+function parse(teks){
+  const t = teks.trim().replace(/Rp/gi, '').replace(/\s/g, '');
+  if (!t) return 0;
+  const v = t.replace(/\./g, '').replace(',', '.');
+  if (!/^-?\d+(\.\d+)?$/.test(v)) throw new Error(`Angka tidak valid: '${teks}'`);
+  return Math.max(parseFloat(v), 0);
+}
+function hitung(nilai, hutang, harga, haul){
+  let total = 0; const rincian = {};
+  for (const [k, l, u] of HARTA) { const v = nilai[k] || 0, rp = u === 'gram' ? v * harga : v; rincian[l] = rp; total += rp; }
+  const bersih = total - hutang, nisab = NISAB * harga, wajib = haul && harga > 0 && bersih >= nisab;
+  return {rincian, total, hutang, bersih, nisab, wajib, zakat: wajib ? bersih * TARIF : 0, haul, harga};
+}
+
+/* form */
+const row = (k, l, u) => `<label class="lb" for="i_${k}">${l}</label><div class="box">${u === 'Rp' ? '<span class="pre">Rp</span>' : ''}<input id="i_${k}" data-k="${k}" inputmode="decimal" autocomplete="off" placeholder="0">${u !== 'Rp' ? `<span class="suf">${u}</span>` : ''}</div>`;
+$('#f').innerHTML = '<div class="sec">HARGA EMAS HARI INI</div>' + row('harga_emas', 'Harga emas per gram', 'Rp') +
+  '<p class="hint">Cek harga terbaru (mis. Antam), lalu isi di atas.</p><div class="sec">HARTA YANG DIMILIKI</div>' +
+  HARTA.map(h => row(...h)).join('') + '<div class="sec">PENGURANG</div>' + row('hutang', 'Hutang jatuh tempo', 'Rp');
+const inputs = [...document.querySelectorAll('#f input')];
+const val = k => $('#i_' + k).value;
+
+function badge(t, c){ const s = $('#st'); s.textContent = t; s.className = 'st ' + c; }
+function update(){
+  let nilai = {}, hutang, harga;
+  try { HARTA.forEach(([k]) => nilai[k] = parse(val(k))); hutang = parse(val('hutang')); harga = parse(val('harga_emas')); }
+  catch (e) { badge(e.message, 'err'); return; }
+  const h = hasil = hitung(nilai, hutang, harga, $('#haul').checked);
+  $('#r_total').textContent = rupiah(h.total); $('#r_hutang').textContent = rupiah(h.hutang);
+  $('#r_bersih').textContent = rupiah(h.bersih); $('#r_nisab').textContent = harga > 0 ? rupiah(h.nisab) : '-';
+  $('#zakat').textContent = $('#dz').textContent = rupiah(h.zakat);
+  const p = h.nisab > 0 ? Math.max(h.bersih, 0) / h.nisab * 100 : 0;
+  $('#pbar').style.width = Math.min(p, 100) + '%'; $('#pct').textContent = Math.round(p) + '%';
+  if (harga <= 0) badge('Isi harga emas per gram untuk menentukan nisab.', 'warn');
+  else if (!h.haul) badge('Belum wajib: harta belum mencapai haul (1 tahun).', 'warn');
+  else if (h.bersih < h.nisab) badge('Belum wajib zakat: harta bersih di bawah nisab.', 'warn');
+  else badge('Wajib zakat: harta bersih telah mencapai nisab dan haul.', 'ok');
+}
+inputs.forEach(i => {
+  i.addEventListener('input', update);
+  i.addEventListener('blur', () => {
+    const t = i.value; if (!t.trim() || t.includes(',')) return;
+    try { i.value = String(Math.round(parse(t))).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); } catch (e) {}
+  });
+});
+$('#haul').addEventListener('change', update);
+
+/* ringkasan & tombol */
+function ringkasan(){
+  const h = hasil, d = new Date(), z = n => String(n).padStart(2, '0');
+  const baris = ['PERHITUNGAN ZAKAT MAL', `Tanggal: ${z(d.getDate())}-${z(d.getMonth() + 1)}-${d.getFullYear()} ${z(d.getHours())}:${z(d.getMinutes())}`, '',
+    'Harga emas/gram : ' + rupiah(h.harga), '', 'Rincian harta:'];
+  for (const [l, rp] of Object.entries(h.rincian)) baris.push('  - ' + l.padEnd(40) + ' ' + rupiah(rp));
+  baris.push('', 'Total harta   : ' + rupiah(h.total), 'Hutang        : ' + rupiah(h.hutang), 'Harta bersih  : ' + rupiah(h.bersih),
+    `Nisab         : ${rupiah(h.nisab)} (${NISAB} gram emas)`, 'Haul 1 tahun  : ' + (h.haul ? 'Ya' : 'Belum'),
+    'Status        : ' + (h.wajib ? 'WAJIB ZAKAT' : 'Belum wajib zakat'), 'ZAKAT (2,5%)  : ' + rupiah(h.zakat));
+  return baris.join('\n');
+}
+function toast(t){ const e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 1800); }
+$('#bSimpan').onclick = () => {
+  update(); if (!hasil) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([ringkasan()], {type: 'text/plain;charset=utf-8'})); a.download = 'zakat_mal.txt';
+  document.body.appendChild(a); a.click(); a.remove(); toast('Hasil disimpan sebagai zakat_mal.txt');
+};
+$('#bSalin').onclick = async () => {
+  update(); if (!hasil) return;
+  try { await navigator.clipboard.writeText(ringkasan()); toast('Ringkasan disalin'); }
+  catch (e) { const t = document.createElement('textarea'); t.value = ringkasan(); document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); toast('Ringkasan disalin'); }
+};
+if (navigator.share) { $('#bShare').hidden = false; $('#bShare').onclick = () => { update(); navigator.share({title: 'Perhitungan Zakat Mal', text: ringkasan()}).catch(() => {}); }; }
+$('#bReset').onclick = () => { inputs.forEach(i => i.value = ''); $('#haul').checked = true; update(); };
+update();
+
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+</script>
+</body>
+</html>
